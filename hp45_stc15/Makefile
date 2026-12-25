@@ -13,8 +13,8 @@ build:
 
 build/%.rel: %.c hp45_core.h stc15_hw.h | build
 	@test -f $(ROM_HEADER) || { \
-	    echo "ERRORE: manca $(ROM_HEADER): la ROM HP non e' inclusa per copyright."; \
-	    echo "Genera l'header con: python3 ../tools/gen_rom_headers.py hp45 --obj /percorso/cal45.obj"; \
+	    echo "ERROR: missing $(ROM_HEADER): HP ROM is not included for copyright reasons."; \
+	    echo "Generate the header with: python3 ../tools/gen_rom_headers.py hp45 --obj /path/to/cal45.obj"; \
 	    exit 1; \
 	}
 	$(SDCC) $(SDCCOPTS) -o $@ -c $<
@@ -26,8 +26,8 @@ hp45_stc15.hex: $(OBJ)
 
 host-test: host_test.c hp45_core.c hp45_core.h | build
 	@test -f $(ROM_HEADER) || { \
-	    echo "ERRORE: manca $(ROM_HEADER): la ROM HP non e' inclusa per copyright."; \
-	    echo "Genera l'header con: python3 ../tools/gen_rom_headers.py hp45 --obj /percorso/cal45.obj"; \
+	    echo "ERROR: missing $(ROM_HEADER): HP ROM is not included for copyright reasons."; \
+	    echo "Generate the header with: python3 ../tools/gen_rom_headers.py hp45 --obj /path/to/cal45.obj"; \
 	    exit 1; \
 	}
 	gcc -O2 -Wall -Wextra -o build/host_test host_test.c hp45_core.c

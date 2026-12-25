@@ -13,8 +13,8 @@ build:
 
 build/%.rel: %.c hp35_core.h stc15_hw.h | build
 	@test -f $(ROM_HEADER) || { \
-	    echo "ERRORE: manca $(ROM_HEADER): la ROM HP non e' inclusa per copyright."; \
-	    echo "Genera l'header con: python3 ../tools/gen_rom_headers.py hp35 --pde /percorso/hp35_lcd.pde"; \
+	    echo "ERROR: missing $(ROM_HEADER): HP ROM is not included for copyright reasons."; \
+	    echo "Generate the header with: python3 ../tools/gen_rom_headers.py hp35 --pde /path/to/hp35_lcd.pde"; \
 	    exit 1; \
 	}
 	$(SDCC) $(SDCCOPTS) -o $@ -c $<
@@ -26,8 +26,8 @@ hp35_stc15.hex: $(OBJ)
 
 host-test: host_test.c hp35_core.c hp35_core.h | build
 	@test -f $(ROM_HEADER) || { \
-	    echo "ERRORE: manca $(ROM_HEADER): la ROM HP non e' inclusa per copyright."; \
-	    echo "Genera l'header con: python3 ../tools/gen_rom_headers.py hp35 --pde /percorso/hp35_lcd.pde"; \
+	    echo "ERROR: missing $(ROM_HEADER): HP ROM is not included for copyright reasons."; \
+	    echo "Generate the header with: python3 ../tools/gen_rom_headers.py hp35 --pde /path/to/hp35_lcd.pde"; \
 	    exit 1; \
 	}
 	gcc -O2 -Wall -Wextra -o build/host_test host_test.c hp35_core.c

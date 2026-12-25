@@ -1,30 +1,29 @@
 # HP-35 original-ROM emulator for CAI-150 (STC IAP15W413AS)
 
-> **ROM non inclusa:** genera localmente `hp35_rom.h` da un dump
-> posseduto legalmente con `python3 ../tools/gen_rom_headers.py hp35 --pde ...`
-> (vedi [`../ROM.md`](../ROM.md)).
+> **ROM not included:** generate `hp35_rom.h` locally from a dump you
+> legally own with `python3 ../tools/gen_rom_headers.py hp35 --pde ...`
+> (see [`../ROM.md`](../ROM.md)).
 
-
-Firmware che fa girare la ROM originale dell'HP-35 sulla calcolatrice
-CAI-150 (la stessa su cui gira `stc_rpncalc`), usando LCD 16x2 e tastiera
-20 tasti già presenti sulla scheda.
+Firmware that runs the original HP-35 ROM on the CAI-150 calculator (the
+same board used by `stc_rpncalc`), using the on-board 16x2 LCD and 20-key
+keypad.
 
 ## Hardware
 
-| Risorsa | Collegamento (come in `stc_rpncalc`) |
+| Resource | Connection (as in `stc_rpncalc`) |
 |---|---|
 | MCU | STC IAP15W413AS, 1T 8051, 13 KB flash, 512 B SRAM, 11.583 MHz |
 | LCD HD44780 16x2 (4 bit) | D4..D7 = P2.4..P2.7, E = P3.5, RW = P3.6, RS = P3.7 |
-| Tastiera, riga alta (4 tasti) | P3.0, P3.1, P5.4, P5.5 (premuto = basso) |
-| Tastiera, matrice 4x4 | righe P1.0..P1.3, colonne pilotate su P1.4..P1.7 |
-| Latch alimentazione | P3.2 = 1 acceso, P3.2 = 0 spento |
+| Keypad, top row (4 keys) | P3.0, P3.1, P5.4, P5.5 (pressed = low) |
+| Keypad, 4x4 matrix | rows P1.0..P1.3, columns driven on P1.4..P1.7 |
+| Power latch | P3.2 = 1 on, P3.2 = 0 off |
 
-Scansione tastiera: Timer0 ogni 5 ms (ricarica 0x1DC5, `AUXR |= 0x80`),
-debounce su 3 letture consecutive (15 ms).
+Keypad scan: Timer0 every 5 ms (reload 0x1DC5, `AUXR |= 0x80`), debounce
+over 3 consecutive readings (15 ms).
 
-## Mappatura tasti (fisica CAI-150 -> HP-35)
+## Key mapping (CAI-150 physical keys -> HP-35)
 
-Disposizione fisica dei 20 tasti:
+Physical layout of the 20 keys:
 
 ```
 [SHIFT] [x<>y] [ +- ] [CLx]
@@ -34,16 +33,16 @@ Disposizione fisica dei 20 tasti:
 [  0  ] [  . ] [ENTER] [ + ]
 ```
 
-| Tasto | Base | Con SHIFT |
+| Key | Base | With SHIFT |
 |---|---|---|
-| SHIFT (in alto a sinistra) | attiva layer | — |
+| SHIFT (top-left) | activates layer | — |
 | x<>y | x<>y | 1/x |
 | +- | CHS | sqrt(x) |
-| CLx | CLX | CLR (clear totale) |
+| CLx | CLX | CLR (clear all) |
 | 7 | 7 | x^y |
 | 8 | 8 | ln |
 | 9 | 9 | log |
-| / | / | pi greco |
+| / | / | pi |
 | 4 | 4 | R↓ |
 | 5 | 5 | e^x |
 | 6 | 6 | — |
@@ -51,83 +50,82 @@ Disposizione fisica dei 20 tasti:
 | 1 | 1 | sin |
 | 2 | 2 | cos |
 | 3 | 3 | tan |
-| - | - | ARC (prefisso per sin/cos/tan inverse) |
-| 0 | 0 | OFF (spegne la calcolatrice) |
+| - | - | ARC (prefix for inverse sin/cos/tan) |
+| 0 | 0 | OFF (power off) |
 | . | . | STO |
 | ENTER | ENTER | RCL |
 | + | + | EEX |
 
-Note:
-- SHIFT e' "one-shot": si disattiva dopo il tasto successivo.
-- ARC e' un prefisso: premere `SHIFT` + `-`, poi `SHIFT` + `1/2/3` per
+Notes:
+- SHIFT is **one-shot**: it turns off after the next key.
+- ARC is a prefix: press `SHIFT` + `-`, then `SHIFT` + `1/2/3` for
   arcsin/arccos/arctan.
-- Con SHIFT premuto la seconda riga LCD mostra `SHIFT`, `ARC` o `ERR`
-  (al posto dei LED della HC-35).
-- Spegnimento: `SHIFT` + `0` (anche tenendoli premuti insieme).
-- Rispetto alle etichette stampate sul tasto `stc_rpncalc`: `+` con SHIFT
-  fa EEX (HP-35 non ha LASTx) e `6` con SHIFT non ha funzione (HP-35 non
-  ha 10^x).
+- When SHIFT is pressed, LCD row 2 shows `SHIFT`, `ARC` or `ERR` (in place
+  of the HC-35 LEDs).
+- Power off: `SHIFT` + `0` (also works with both keys held together).
+- Compared with the labels printed for `stc_rpncalc`: `+` with SHIFT sends
+  EEX (the HP-35 has no LASTx), and `6` with SHIFT has no function (the
+  HP-35 has no 10^x).
 
-## Compilazione
+## Build
 
-Prerequisiti: `sdcc` (4.5.0 testato) e `make`.
+Prerequisites: `sdcc` (4.5.0 tested) and `make`.
 
 ```bash
 cd hp35_stc15
-make            # produce hp35_stc15.hex (Intel HEX)
-make host-test  # test del core su PC (gcc)
+make            # produces hp35_stc15.hex (Intel HEX)
+make host-test  # host-side core test (gcc)
 ```
 
-Risultato verificato (SDCC 4.5.0, `--opt-code-size`):
+Verified result with SDCC 4.5.0 (`--opt-code-size`):
 
 ```
-ROM/EPROM/FLASH 0x0000..0x1b37 = 6968 / 13312 byte  (52%)
-EXTERNAL RAM    0x0001..0x00cc = 204 / 256 byte
-Stack: 0x70..0xff (144 byte disponibili)
+ROM/EPROM/FLASH 0x0000..0x1b4a = 6987 / 13312 bytes (52%)
+EXTERNAL RAM    0x0001..0x00cc = 204 / 256 bytes
+Stack: 0x70..0xff (144 bytes available)
 ```
 
-## Flash sulla CAI-150
+## Flashing on the CAI-150
 
-Stessa procedura di `stc_rpncalc` (UART del microcontroller: pin 15 RX,
-pin 16 TX; GND a P1):
+Same procedure as `stc_rpncalc` (MCU UART: pin 15 RX, pin 16 TX; GND to P1):
 
 ```bash
-stcgal -P stc15 -b 230400 hp35_stc15.hex
+~/.local/bin/stcgal -P stc15 -b 230400 -p /dev/ttyUSB0 hp35_stc15.hex
 ```
 
-(Il file .ihx e' equivalente; il firmware `stc_rpncalc` resta recuperabile
-dalle release GitHub di jjj11x/stc_rpncalc.)
+(The `.ihx` file is equivalent; the original `stc_rpncalc` firmware can be
+recovered from the GitHub releases of jjj11x/stc_rpncalc.)
 
-## Struttura
+## Structure
 
-- `hp35_core.c/.h` — CPU HP-35 emulata (port fedele di `hp35_lcd.pde` /
-  `hp35_emulator.py`), compilabile anche su host.
-- `hp35_rom.h` — ROM originale (768 parole x 10 bit = 1536 byte in `__code`).
-- `stc15_hw.c/.h` — LCD HD44780, scansione tastiera con Timer0, latch power.
-- `main.c` — mappatura tasti, status LCD, loop principale.
-- `host_test.c` — test del core su PC (stessa sequenza di
+- `hp35_core.c/.h` — emulated HP-35 CPU (faithful port of `hp35_lcd.pde` /
+  `hp35_emulator.py`), also builds on the host.
+- `hp35_rom.h` — original ROM (768 words x 10 bits = 1536 bytes in `__code`);
+  **not included**, generate it locally (see [`../ROM.md`](../ROM.md)).
+- `stc15_hw.c/.h` — HD44780 LCD, Timer0 keypad scan, power latch.
+- `main.c` — key mapping, LCD status, main loop.
+- `host_test.c` — host-side core test (same sequence as
   `hp35_emulator.py --test`).
 
-## Verifiche eseguite
+## Verification performed
 
-- `make host-test`: sequenza `2.02`, `LN`, `e^x` produce
-  `' 0.' -> ' 2.02' -> ' .7030975114' -> ' 2.02'`, identico all'emulatore
-  Python.
-- Core compilato con SDCC eseguito in `ucsim_51`: stato interno (registri
-  A..T, status, P, PC, carry) confrontato stato-per-stato con
-  `hp35_emulator.py` su una sequenza di 43 tasti (aritmetica, stack,
-  memoria, trig, log, exp, power, EEX, sqrt, 1/x, CHS, CLR/CLX): sempre
-  identico.
-- Firmware completo in `ucsim_51`: boot fino a display `' 0.'`, scrittura
-  LCD e ricezione tasti dal buffer tastiera verificate.
-- Firmware flashato su hardware reale (stcgal, IAP15W413AS, UID
-  F562C3E6079937): boot con display `0.`, retroilluminazione accesa,
-  tastiera e tutti gli esempi (2.02 ln e^x, 7 ENTER 2 +, sqrt, 1/x,
-  arcsin, x^y, EEX, STO/RCL, OFF) verificati funzionanti.
+- `make host-test`: sequence `2.02`, `LN`, `e^x` produces
+  `' 0.' -> ' 2.02' -> ' .7030975114' -> ' 2.02'`, identical to the Python
+  emulator.
+- SDCC-built core executed in `ucsim_51`: internal state (registers A..T,
+  status, P, PC, carry) compared state-by-state with `hp35_emulator.py`
+  over a 43-key sequence (arithmetic, stack, memory, trig, log, exp, power,
+  EEX, sqrt, 1/x, CHS, CLR/CLX): always identical.
+- Full firmware in `ucsim_51`: boot up to display `' 0.'`, LCD writes and
+  key reception from the keypad buffer verified.
+- Firmware flashed on real hardware (stcgal, IAP15W413AS, UID
+  F562C3E6079937): display `0.` at boot, backlight on, keypad and all
+  examples (2.02 ln e^x, 7 ENTER 2 +, sqrt, 1/x, arcsin, x^y, EEX, STO/RCL,
+  OFF) verified working.
 
-Note per il port su STC15:
-- l'ISR del Timer0 deve stare nello stesso file di `main()` (SDCC genera
-  il vettore d'interrupt solo lì) e usare `__using(1)` insieme alla
-  funzione `hw_key_scan()` chiamata;
-- la retroilluminazione LCD è pilotata da `P3.4` (catodo, attiva bassa):
-  `P3_4 = 0` con P3.4..P3.7 push-pull.
+Notes for the STC15 port:
+- the Timer0 ISR must be in the same file as `main()` (SDCC generates the
+  interrupt vector only there) and use `__using(1)`, together with the
+  called `hw_key_scan()` function;
+- the LCD backlight is driven by `P3.4` (cathode, active low): `P3_4 = 0`
+  with P3.4..P3.7 push-pull.

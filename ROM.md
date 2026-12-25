@@ -1,29 +1,29 @@
-# ROM HP-35 / HP-45 / HP-55: copyright e come generarle
+# HP-35 / HP-45 / HP-55 ROMs: copyright and how to generate them
 
-## Perché le ROM non sono nel repository
+## Why the ROMs are not in the repository
 
-Le ROM (microcodice) delle calcolatrici HP-35, HP-45 e HP-55 sono opere
-protette da copyright Hewlett-Packard. Questo repository distribuisce solo
-l'emulatore della CPU e il firmware per la CAI-150: **non contiene** né le
-ROM né file che le incorporano (header generati, `.hex`/`.ihx` compilati,
-dump `.bin`/`.obj`/`.pfl`).
+The microcode ROMs of the HP-35, HP-45 and HP-55 calculators are
+copyrighted works of Hewlett-Packard. This repository distributes only the
+CPU emulator and the CAI-150 firmware: it **does not contain** the ROMs or
+any files that embed them (generated headers, compiled `.hex`/`.ihx`
+firmware, `.bin`/`.obj`/`.pfl` dumps).
 
-Per compilare occorre generare localmente tre header C:
+To build the firmware you must generate three C headers locally:
 
-| Progetto | Header da creare | Dimensione | Contenuto |
+| Project | Header to create | Size | Contents |
 |---|---|---|---|
-| HP-35 | `hp35_stc15/hp35_rom.h` | 1536 byte | 768 parole x 10 bit, 2 byte/parola |
-| HP-45 | `hp45_stc15/hp45_rom.h` | 4096 byte | 2048 parole x 10 bit, 2 byte/parola |
-| HP-55 | `hp55_stc15/hp55_rom.h` | 3841 byte | 3072 parole x 10 bit packed MSB-first + 1 pad |
+| HP-35 | `hp35_stc15/hp35_rom.h` | 1536 bytes | 768 words x 10 bits, 2 bytes/word |
+| HP-45 | `hp45_stc15/hp45_rom.h` | 4096 bytes | 2048 words x 10 bits, 2 bytes/word |
+| HP-55 | `hp55_stc15/hp55_rom.h` | 3841 bytes | 3072 words x 10 bits packed MSB-first + 1 pad |
 
-Gli header sono elencati in `.gitignore`: non committarli.
+The headers are listed in `.gitignore`: do not commit them.
 
-## Formato degli header
+## Header format
 
-### HP-35 e HP-45
+### HP-35 and HP-45
 
-Ogni parola da 10 bit occupa due byte: `[2*w]` contiene i 2 bit alti
-(valore 0..3), `[2*w+1]` gli 8 bit bassi.
+Each 10-bit word occupies two bytes: `[2*w]` holds the top 2 bits
+(value 0..3), `[2*w+1]` holds the lower 8 bits.
 
 ```c
 #ifndef HP35_ROM_H
@@ -36,19 +36,19 @@ Ogni parola da 10 bit occupa due byte: `[2*w]` contiene i 2 bit alti
 #endif
 
 static const uint8_t HP35_ROM_CODE ROM_HP35[1536] = {
-    /* 1536 byte: per ogni parola [top2][low8] */
+    /* 1536 bytes: for each word [top2][low8] */
 };
 #define HP35_ROM_BYTE(i) (ROM_HP35[(i)])
 #endif
 ```
 
-Per l'HP-45 cambiano solo guardia, macro, nome array e dimensione:
+For the HP-45 only the guard, macro, array name and size change:
 `HP45_ROM_H`, `HP45_ROM_CODE`, `ROM_HP45[4096]`, `HP45_ROM_BYTE(i)`.
 
 ### HP-55
 
-Le 3072 parole da 10 bit sono packed in un flusso continuo MSB-first
-(3840 byte), più 1 byte di padding finale per il fetch a 16 bit:
+The 3072 10-bit words are packed into a continuous MSB-first bitstream
+(3840 bytes), plus 1 trailing padding byte for 16-bit fetch:
 
 ```c
 #ifndef HP55_ROM_H
@@ -61,12 +61,12 @@ Le 3072 parole da 10 bit sono packed in un flusso continuo MSB-first
 #endif
 
 static const uint8_t HP55_ROM_CODE ROM_HP55[3841] = {
-    /* 3840 byte packed + 1 byte 0x00 */
+    /* 3840 packed bytes + 1 byte 0x00 */
 };
 #endif
 ```
 
-Formula di decodifica usata dal core (`hp55_core.c`):
+Decoding formula used by the core (`hp55_core.c`):
 
 ```c
 idx = w + (w >> 2);
@@ -74,107 +74,105 @@ V = (ROM_HP55[idx] << 8) | ROM_HP55[idx + 1];
 val = (V >> (6 - ((w & 3) << 1))) & 0x3FF;
 ```
 
-## Generatore automatico
+## Automatic generator
 
-Lo script `tools/gen_rom_headers.py` converte un dump fornito
-dall'utilizzatore nel formato corretto. I file di output predefiniti sono
-quelli attesi dai Makefile.
+The `tools/gen_rom_headers.py` script converts a user-supplied dump into
+the expected format. Default output paths are the ones expected by the
+Makefiles.
 
 ### HP-35
 
-Formati accettati:
+Accepted formats:
 
-- `--pde FILE`: estrae l'array `rom[] = { ... }` da un sorgente tipo
-  `hp35_lcd.pde` (già 1536 byte `[top2][low8]`);
-- `--unpacked FILE`: binario di 1536 byte nello stesso formato;
-- `--obj FILE`: file `.obj` Nonpareil con 768 parole in ottale
-  (`aaaa:oooo`).
+- `--pde FILE`: extracts the `rom[] = { ... }` array from a source file
+  such as `hp35_lcd.pde` (already 1536 bytes `[top2][low8]`);
+- `--unpacked FILE`: 1536-byte binary in the same format;
+- `--obj FILE`: Nonpareil `.obj` file with 768 octal words (`aaaa:oooo`).
 
 ```bash
-python3 tools/gen_rom_headers.py hp35 --pde /percorso/hp35_lcd.pde
-# oppure
-python3 tools/gen_rom_headers.py hp35 --unpacked /percorso/hp35_rom.bin
-# oppure
-python3 tools/gen_rom_headers.py hp35 --obj /percorso/35.obj
+python3 tools/gen_rom_headers.py hp35 --pde /path/to/hp35_lcd.pde
+# or
+python3 tools/gen_rom_headers.py hp35 --unpacked /path/to/hp35_rom.bin
+# or
+python3 tools/gen_rom_headers.py hp35 --obj /path/to/35.obj
 ```
 
 ### HP-45
 
-Formati accettati:
+Accepted formats:
 
-- `--obj FILE`: file `.obj` Nonpareil (2048 parole in ottale);
-- `--unpacked FILE`: binario 4096 byte (`[top2][low8]`);
-- `--packed FILE`: binario packed 10-bit (2560 byte).
+- `--obj FILE`: Nonpareil `.obj` file (2048 octal words);
+- `--unpacked FILE`: 4096-byte binary (`[top2][low8]`);
+- `--packed FILE`: 10-bit packed binary (2560 bytes).
 
 ```bash
-python3 tools/gen_rom_headers.py hp45 --obj /percorso/cal45.obj
-# oppure
-python3 tools/gen_rom_headers.py hp45 --packed /percorso/cal45_rom_packed10.bin
-# oppure
-python3 tools/gen_rom_headers.py hp45 --unpacked /percorso/cal45_rom.bin
+python3 tools/gen_rom_headers.py hp45 --obj /path/to/cal45.obj
+# or
+python3 tools/gen_rom_headers.py hp45 --packed /path/to/cal45_rom_packed10.bin
+# or
+python3 tools/gen_rom_headers.py hp45 --unpacked /path/to/cal45_rom.bin
 ```
 
-Se si parte dal listato microcodice `.pfl` (XOR `0x55`, header
-`NeWe\r<len>\r`), occorre prima decodificarlo e assemblarlo con Nonpareil
-`uasm` (con le direttive `.rom` ogni 256 istruzioni) ottenendo un `.obj`,
-poi usare `--obj`.
+Starting from a `.pfl` microcode listing (XOR `0x55`, header
+`NeWe\r<len>\r`) requires decoding and assembling it first with Nonpareil
+`uasm` (inserting `.rom` directives every 256 instructions) to produce an
+`.obj`, then use `--obj`.
 
 ### HP-55
 
-Formati accettati:
+Accepted formats:
 
-- `--obj FILE`: file `.obj` Nonpareil (3072 parole in ottale);
-- `--packed FILE`: binario packed 10-bit (3840 byte).
+- `--obj FILE`: Nonpareil `.obj` file (3072 octal words);
+- `--packed FILE`: 10-bit packed binary (3840 bytes).
 
 ```bash
-python3 tools/gen_rom_headers.py hp55 --obj /percorso/cal55.obj
-# oppure
-python3 tools/gen_rom_headers.py hp55 --packed /percorso/hp55_rom_packed10.bin
+python3 tools/gen_rom_headers.py hp55 --obj /path/to/cal55.obj
+# or
+python3 tools/gen_rom_headers.py hp55 --packed /path/to/hp55_rom_packed10.bin
 ```
 
-Per l'HP-55 il generatore accetta anche un file packed da 3841 byte
-(ignora il byte di padding e lo rigenera a zero).
+For the HP-55 the generator also accepts a 3841-byte packed file (it
+ignores the padding byte and regenerates it as zero).
 
-### Output personalizzato
+### Custom output
 
-Ogni sottocomando accetta `-o/--output` per scrivere l'header altrove:
+Every subcommand accepts `-o/--output` to write the header elsewhere:
 
 ```bash
 python3 tools/gen_rom_headers.py hp45 --obj cal45.obj -o /tmp/hp45_rom.h
 ```
 
-## Verifica e compilazione
+## Verification and build
 
-Dopo aver generato gli header:
+After generating the headers:
 
 ```bash
-cd hp35_stc15      # oppure hp45_stc15 / hp55_stc15
-make host-test     # test del core su PC (gcc)
-make               # firmware Intel HEX per il flash
+cd hp35_stc15      # or hp45_stc15 / hp55_stc15
+make host-test     # host-side core test (gcc)
+make               # Intel HEX firmware for flashing
 ```
 
-Se `hpXX_rom.h` manca, il `Makefile` si ferma con un messaggio che ricorda
-il comando da eseguire. I test host verificano che il core esegua
-correttamente semplici calcoli; se i risultati sono sbagliati, ricontrollare
-il formato/orientamento dei byte della ROM.
+If `hpXX_rom.h` is missing, the `Makefile` stops with a message reminding
+you of the command to run. The host tests verify that the core performs
+simple calculations correctly; if the results are wrong, check the ROM byte
+format/bit order.
 
-## Flash sulla CAI-150
+## Flashing on the CAI-150
 
-Collegare l'adattatore USB-TTL 5 V: TXD → P3.0/RXD (pin 15), RXD →
-P3.1/TXD (pin 16), 5 V → pin 12, GND → pin 14.
+Connect the 5 V USB-TTL adapter: TXD → P3.0/RXD (pin 15), RXD → P3.1/TXD
+(pin 16), 5 V → pin 12, GND → pin 14.
 
 ```bash
-cd hp35_stc15      # oppure hp45_stc15 / hp55_stc15
+cd hp35_stc15      # or hp45_stc15 / hp55_stc15
 ~/.local/bin/stcgal -P stc15 -b 230400 -p /dev/ttyUSB0 hp35_stc15.hex
 ```
 
-Quando compare `Waiting for MCU, please cycle power:`, togliere e
-riapplicare l'alimentazione a 5 V. Esempio per HP-45/HP-55: sostituire il
-nome del file con `hp45_stc15.hex` / `hp55_stc15.hex`.
+When `Waiting for MCU, please cycle power:` appears, remove and reapply the
+5 V supply. For HP-45/HP-55 replace the filename with `hp45_stc15.hex` /
+`hp55_stc15.hex`.
 
-## Nota legale
+## Legal notice
 
-Usare solo dump di ROM ottenuti legalmente (es. da hardware o supporti di
-propria proprietà, secondo le leggi applicabili nel proprio Paese). Questo
-repository non fornisce né facilita la distribuzione di materiale protetto
-da copyright.
+Use only ROM dumps obtained legally (e.g. from hardware or media you own,
+under the laws applicable in your country). This repository does not
+provide or facilitate distribution of copyrighted material.
