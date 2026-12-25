@@ -89,6 +89,8 @@ a power cycle.
 - **HP-55**: [`hp55_stc15/INSTRUCTIONS.md`](hp55_stc15/INSTRUCTIONS.md) —
   full instructions, 5 layers, table of all commands (84 entries),
   programming, statistics, conversions, TIMER, boot splash screen.
+  Printable keypad overlay: [`hp55_stc15/CAI-150_HP55_keypad.png`](hp55_stc15/CAI-150_HP55_keypad.png)
+  / [`hp55_stc15/CAI-150_HP55_keypad.pdf`](hp55_stc15/CAI-150_HP55_keypad.pdf).
 
 ## Repository layout
 

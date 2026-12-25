@@ -41,6 +41,18 @@ Stack           0xde..0xff (33 bytes available)
 Full usage instructions and table of all commands:
 [`INSTRUCTIONS.md`](INSTRUCTIONS.md).
 
+## Keypad overlay
+
+Printable HP-55 keypad overlay for the CAI-150 (all 5 layers on each key):
+
+[![HP-55 keypad overlay](CAI-150_HP55_keypad.png)](CAI-150_HP55_keypad.png)
+
+- [`CAI-150_HP55_keypad.png`](CAI-150_HP55_keypad.png) — 1800x2240 px, 300 dpi
+- [`CAI-150_HP55_keypad.pdf`](CAI-150_HP55_keypad.pdf) — print-ready PDF
+- [`tools/make_keypad_overlay.py`](tools/make_keypad_overlay.py) — generator
+  script to customize text/colors/sizes (`python3 tools/make_keypad_overlay.py`
+  from this directory).
+
 ## Keypad (5 layers)
 
 The top-left key is **MODE**: each press advances the layer (one-shot,

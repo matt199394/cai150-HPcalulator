@@ -35,6 +35,10 @@ LCD row 2 shows:
 > Note: in layer 0 the `x<>y` key sends `EEX`. The actual `x<>y` function is
 > in layer 1 (see the table).
 
+Printable keypad overlay with all 5 layers:
+[`CAI-150_HP55_keypad.png`](CAI-150_HP55_keypad.png) /
+[`CAI-150_HP55_keypad.pdf`](CAI-150_HP55_keypad.pdf).
+
 ## How layers work (MODE key)
 
 The CAI-150 has 20 keys, while the HP-55 has many more functions. The
