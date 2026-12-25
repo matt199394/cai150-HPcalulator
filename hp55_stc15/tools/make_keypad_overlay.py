@@ -148,11 +148,11 @@ def draw_overlay():
                 f = font(76, bold=True)
                 d.text(((x0 + x1) / 2, y0 + 60), base, font=f, fill=INK, anchor="mm")
                 lines = ["cycles layer", "0 → 1 → 2 → 3 → 4 → 0", "(one-shot)"]
-                yy = y0 + 158
+                yy = y0 + 168
                 for line in lines:
                     ff = fit_font(d, line, cw - 20, 44, 24, bold=True)
                     d.text(((x0 + x1) / 2, yy), line, font=ff, fill=INK, anchor="mm")
-                    yy += 58
+                    yy += 60
                 ff = fit_font(d, "Layer 4 CLx = mode cycle", cw - 18, 31, 20)
                 d.text(((x0 + x1) / 2, y1 - 38), "Layer 4 CLx = mode cycle",
                        font=ff, fill=LAYER_COLORS[4], anchor="mm")
@@ -160,13 +160,13 @@ def draw_overlay():
 
             base = FUNCS[0][idx]
             if base.isdigit():
-                ff = fit_black_font(d, base, cw - 28, 104, 44)
+                ff = fit_black_font(d, base, cw - 24, 112, 48)
             else:
                 ff = fit_font(d, base, cw - 28, 96, 40, bold=True)
-            d.text(((x0 + x1) / 2, y0 + 60), base, font=ff, fill=INK, anchor="mm")
+            d.text(((x0 + x1) / 2, y0 + 57), base, font=ff, fill=INK, anchor="mm")
 
-            yy = y0 + 136
-            row_h = 58
+            yy = y0 + 154
+            row_h = 59
             for layer in (1, 2, 3, 4):
                 text = FUNCS[layer].get(idx)
                 if not text:
@@ -179,7 +179,7 @@ def draw_overlay():
                 by1 = yy + 25
                 d.rounded_rectangle([bx0, by0, bx1, by1], radius=11, fill=color)
                 d.text(((bx0 + bx1) / 2, yy - 1), str(layer),
-                       font=black_font(38), fill=(255, 255, 255), anchor="mm",
+                       font=black_font(42), fill=(255, 255, 255), anchor="mm",
                        stroke_width=1, stroke_fill=(255, 255, 255))
                 ff = fit_font(d, text, cw - 82, 46, 28, bold=False)
                 d.text((x0 + 74, yy), text, font=ff, fill=color, anchor="lm")
@@ -270,7 +270,7 @@ def draw_layers_sheet():
 
                 # small physical key caption
                 phys = PHYS[idx]
-                pfont = fit_black_font(d, phys, cw - 18, 25, 16) if phys.isdigit() else font(24, bold=False)
+                pfont = fit_black_font(d, phys, cw - 18, 28, 18) if phys.isdigit() else font(24, bold=False)
                 d.text((x0 + 9, y0 + 7), phys, font=pfont,
                        fill=(130, 130, 130))
 
@@ -287,7 +287,7 @@ def draw_layers_sheet():
                            fill=(190, 190, 190), anchor="mm")
                     continue
                 if layer == 0 and fn.isdigit():
-                    ff = fit_black_font(d, fn, cw - 18, 72, 30)
+                    ff = fit_black_font(d, fn, cw - 16, 80, 34)
                 else:
                     ff = fit_font(d, fn, cw - 18, 66 if layer == 0 else 52, 20,
                                   bold=(layer == 0), condensed=True)
