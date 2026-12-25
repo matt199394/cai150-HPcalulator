@@ -1,0 +1,29 @@
+# ROM headers generated locally from user-supplied ROM dumps
+hp35_stc15/hp35_rom.h
+hp45_stc15/hp45_rom.h
+hp55_stc15/hp55_rom.h
+
+# Local ROM dumps / working files
+roms/
+*.pfl
+*.obj
+*.bin
+
+# Build artifacts
+build/
+*.hex
+*.ihx
+*.mem
+*.map
+*.lk
+*.rst
+*.sym
+*.lst
+*.asm
+host_test
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
