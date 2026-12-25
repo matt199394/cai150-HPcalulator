@@ -7,6 +7,7 @@ FONT_REG = FONT_DIR + "DejaVuSans.ttf"
 FONT_BOLD = FONT_DIR + "DejaVuSans-Bold.ttf"
 FONT_COND = FONT_DIR + "DejaVuSansCondensed.ttf"
 FONT_COND_BOLD = FONT_DIR + "DejaVuSansCondensed-Bold.ttf"
+FONT_BLACK = "/usr/share/fonts/truetype/lato/Lato-Black.ttf"
 
 _font_cache = {}
 
@@ -17,6 +18,21 @@ def font(size, bold=False, condensed=False):
         path = (FONT_COND_BOLD if bold else FONT_COND) if condensed else (FONT_BOLD if bold else FONT_REG)
         _font_cache[key] = ImageFont.truetype(path, size)
     return _font_cache[key]
+
+
+def black_font(size):
+    key = ("black", size)
+    if key not in _font_cache:
+        _font_cache[key] = ImageFont.truetype(FONT_BLACK, size)
+    return _font_cache[key]
+
+
+def fit_black_font(draw, text, max_width, max_size, min_size=14):
+    for sz in range(max_size, min_size - 1, -1):
+        f = black_font(sz)
+        if draw.textlength(text, font=f) <= max_width:
+            return f
+    return black_font(min_size)
 
 
 def fit_font(draw, text, max_width, max_size, min_size=14, bold=True, condensed=False):
@@ -143,7 +159,10 @@ def draw_overlay():
                 continue
 
             base = FUNCS[0][idx]
-            ff = fit_font(d, base, cw - 28, 96, 40, bold=True)
+            if base.isdigit():
+                ff = fit_black_font(d, base, cw - 28, 104, 44)
+            else:
+                ff = fit_font(d, base, cw - 28, 96, 40, bold=True)
             d.text(((x0 + x1) / 2, y0 + 60), base, font=ff, fill=INK, anchor="mm")
 
             yy = y0 + 136
@@ -160,7 +179,8 @@ def draw_overlay():
                 by1 = yy + 25
                 d.rounded_rectangle([bx0, by0, bx1, by1], radius=11, fill=color)
                 d.text(((bx0 + bx1) / 2, yy - 1), str(layer),
-                       font=font(36, bold=True), fill=(255, 255, 255), anchor="mm")
+                       font=black_font(38), fill=(255, 255, 255), anchor="mm",
+                       stroke_width=1, stroke_fill=(255, 255, 255))
                 ff = fit_font(d, text, cw - 82, 46, 28, bold=False)
                 d.text((x0 + 74, yy), text, font=ff, fill=color, anchor="lm")
                 yy += row_h
@@ -250,7 +270,8 @@ def draw_layers_sheet():
 
                 # small physical key caption
                 phys = PHYS[idx]
-                d.text((x0 + 9, y0 + 7), phys, font=font(24, bold=False),
+                pfont = fit_black_font(d, phys, cw - 18, 25, 16) if phys.isdigit() else font(24, bold=False)
+                d.text((x0 + 9, y0 + 7), phys, font=pfont,
                        fill=(130, 130, 130))
 
                 if idx == 3:
@@ -265,8 +286,11 @@ def draw_layers_sheet():
                     d.text(((x0 + x1) / 2, (y0 + y1) / 2 + 12), "·", font=font(46, bold=True),
                            fill=(190, 190, 190), anchor="mm")
                     continue
-                ff = fit_font(d, fn, cw - 18, 66 if layer == 0 else 52, 20,
-                              bold=(layer == 0), condensed=True)
+                if layer == 0 and fn.isdigit():
+                    ff = fit_black_font(d, fn, cw - 18, 72, 30)
+                else:
+                    ff = fit_font(d, fn, cw - 18, 66 if layer == 0 else 52, 20,
+                                  bold=(layer == 0), condensed=True)
                 d.text(((x0 + x1) / 2, (y0 + y1) / 2 + 12), fn, font=ff,
                        fill=INK if layer == 0 else accent, anchor="mm")
 
